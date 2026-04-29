@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Jump Fire Game</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #111;
+    font-family: Arial;
+    color: white;
+    text-align: center;
+  }
+
+  canvas {
+    background: #222;
+    display: block;
+    margin: auto;
+  }
+
+  #msg {
+    position: absolute;
+    top: 40%;
+    width: 100%;
+    font-size: 30px;
+    display: none;
+  }
+
+  button {
+    padding: 10px 20px;
+    font-size: 18px;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="msg">
+  💀 You died!<br>
+  <button onclick="restart()">Restart</button>
+</div>
+
+<canvas id="game" width="800" height="300"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 100, y: 240, w: 30, h: 30, vy: 0, jumping: false };
+let gravity = 0.8;
+
+let fire = { x: 800, y: 250, w: 30, h: 30, speed: 6 };
+
+let gameOver = false;
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !player.jumping && !gameOver) {
+    player.vy = -12;
+    player.jumping = true;
+  }
+});
+
+function update() {
+  if (gameOver) return;
+
+  // player physics
+  player.vy += gravity;
+  player.y += player.vy;
+
+  if (player.y >= 240) {
+    player.y = 240;
+    player.vy = 0;
+    player.jumping = false;
+  }
+
+  // fire movement
+  fire.x -= fire.speed;
+  if (fire.x < -50) {
+    fire.x = 800;
+  }
+
+  // collision
+  if (
+    player.x < fire.x + fire.w &&
+    player.x + player.w > fire.x &&
+    player.y < fire.y + fire.h &&
+    player.y + player.h > fire.y
+  ) {
+    die();
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // ground
+  ctx.fillStyle = "#555";
+  ctx.fillRect(0, 270, 800, 30);
+
+  // player
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  // fire
+  ctx.fillStyle = "orange";
+  ctx.fillRect(fire.x, fire.y, fire.w, fire.h);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function die() {
+  gameOver = true;
+  document.getElementById("msg").style.display = "block";
+}
+
+function restart() {
+  gameOver = false;
+  player.y = 240;
+  fire.x = 800;
+  document.getElementById("msg").style.display = "none";
+}
+
+loop();
+</script>
+
+</body>
+</html>
